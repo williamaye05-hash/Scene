@@ -100,7 +100,7 @@ export function NewEventForm() {
           <input id="address" name="address" required minLength={3} maxLength={200} className="input" placeholder="Street address or meeting spot" />
           <p className="mt-1.5 text-xs text-ink-muted">{visibility === "private" ? "Hidden until you accept someone." : "Shown to everyone."}</p></div>
         <div><label htmlFor="area" className="label">Neighborhood</label>
-          <input id="area" name="area" required maxLength={60} className="input" placeholder="North Park" /></div>
+          <input id="area" name="area" required maxLength={60} className="input" placeholder="Pearl" /></div>
       </div>
 
       <div><label htmlFor="description" className="label">Description</label>

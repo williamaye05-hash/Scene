@@ -25,7 +25,7 @@ const files = sources.map((s, i) => clip(`c${i}`, s));
 const U = (n) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
 const E = (n) => `10000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
 const plan = [
-  [E(1), U(13), 3, 'Birria line is finally moving'], [E(1), U(15), 11, 'DJ just started'], [E(1), U(2), 26, 'Sunset over the pier'],
+  [E(1), U(13), 3, 'Birria line is finally moving'], [E(1), U(15), 11, 'DJ just started'], [E(1), U(2), 26, 'Fountains lit up at sunset'],
   [E(1), U(11), 48, 'Mango sticky rice truck has no line'], [E(1), U(12), 95, 'Crowd check: busy but walkable'],
   [E(3), U(4), 2, 'R34 just rolled in'], [E(3), U(14), 9, 'Row of air-cooled 911s'], [E(3), U(15), 21, 'Lot is half full'],
   [E(8), U(9), 1, 'Semis tipping off now'], [E(8), U(14), 7, 'Buzzer beater on court 2'], [E(8), U(11), 33, 'Quarterfinal upset'],

@@ -2,10 +2,10 @@ import type { FeedEvent } from "./types";
 
 // An event counts as "big" (always shown large on the map) once this many people are going.
 export const BIG_EVENT_MIN_GOING = Number(process.env.NEXT_PUBLIC_BIG_EVENT_MIN_GOING ?? 25);
-export const CITY_NAME = process.env.NEXT_PUBLIC_CITY_NAME ?? "San Diego";
+export const CITY_NAME = process.env.NEXT_PUBLIC_CITY_NAME ?? "San Antonio";
 export const CITY_CENTER: [number, number] = [
-  Number(process.env.NEXT_PUBLIC_CITY_LAT ?? 32.7360),
-  Number(process.env.NEXT_PUBLIC_CITY_LNG ?? -117.1950),
+  Number(process.env.NEXT_PUBLIC_CITY_LAT ?? 29.4400),
+  Number(process.env.NEXT_PUBLIC_CITY_LNG ?? -98.4900),
 ];
 
 export const CITY_ZOOM = Number(process.env.NEXT_PUBLIC_CITY_ZOOM ?? 12);
