@@ -14,9 +14,12 @@ type Req = { event_id: string; user_id: string; status: ReservationStatus; arriv
 
 export default async function Host() {
   const { supabase, user } = await requireUser("/host");
-  const { data: evs } = await supabase.from("events").select("id, title, category, icon, tags, visibility, starts_at, ends_at, area_name, capacity")
+  const load = (cols: string) => supabase.from("events").select(cols)
     .eq("host_id", user.id).gt("ends_at", new Date().toISOString()).order("starts_at");
-  const events = (evs ?? []) as Ev[];
+  const first = await load("id, title, category, icon, tags, visibility, starts_at, ends_at, area_name, capacity");
+  // Before the pictures database update, the icon column doesn't exist yet; pictures are then picked automatically.
+  const evs = first.error ? (await load("id, title, category, tags, visibility, starts_at, ends_at, area_name, capacity")).data : first.data;
+  const events = (evs ?? []) as unknown as Ev[];
   const { data: rs } = events.length
     ? await supabase.from("reservations").select("event_id, user_id, status, arrive_at, party_size, note, created_at, profiles(display_name)")
         .in("event_id", events.map((e) => e.id)).order("created_at")

@@ -15,9 +15,12 @@ type Row = {
 
 export default async function Plans() {
   const { supabase, user } = await requireUser("/plans");
-  const { data } = await supabase.from("reservations")
-    .select("status, arrive_at, party_size, events!inner(id, title, category, icon, tags, visibility, starts_at, ends_at, area_name)")
+  const load = (cols: string) => supabase.from("reservations")
+    .select(`status, arrive_at, party_size, events!inner(${cols})`)
     .eq("user_id", user.id).gt("events.ends_at", new Date().toISOString());
+  const first = await load("id, title, category, icon, tags, visibility, starts_at, ends_at, area_name");
+  // Before the pictures database update, the icon column doesn't exist yet; pictures are then picked automatically.
+  const data = first.error ? (await load("id, title, category, tags, visibility, starts_at, ends_at, area_name")).data : first.data;
   const order: Record<ReservationStatus, number> = { approved: 0, going: 0, requested: 1, declined: 2 };
   const rows = ((data ?? []) as unknown as Row[]).sort((a, b) => order[a.status] - order[b.status] || a.events.starts_at.localeCompare(b.events.starts_at));
 
