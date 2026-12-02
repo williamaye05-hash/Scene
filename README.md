@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scene
 
-## Getting Started
+Find public and privately hosted events in your city, see live videos from people who are there, and reserve a spot.
 
-First, run the development server:
+- **Discover** (`/`): keyword search (sports, volleyball, music, coffee…) and the top public events, ranked by people going and videos posted.
+- **Map** (`/map`): big public events always show large; smaller events appear as you zoom in. Private events only show an approximate area.
+- **Event page** (`/events/[id]`): videos newest first (play them back-to-back), description, who can come, type of event, reserve with an arrival time.
+- **Private events**: guests send a request with their arrival time and a note. The exact address, guest list and videos unlock only after the host accepts.
+- **Hosting** (`/host`): accept or decline requests. **Post an event** (`/events/new`).
+
+Built with Next.js 15 (App Router), Supabase (Postgres, auth, storage) and Leaflet.
+
+## How privacy is enforced
+
+All rules live in the database (`supabase/migrations/`), not just in the UI, so they hold even if someone calls the API directly:
+
+- Private events are stored on the public map snapped to a ~500 m grid. The exact address and coordinates are in `event_locations`, readable only by the host, approved guests, or anyone for public events.
+- Reservation status is set by the database: joining a public event is instant (`going`), joining a private one creates a `requested` row. Only that event's host can approve or decline. Guests can't change their own status.
+- Guest lists and videos of private events follow the same "host or approved guest" rule. Arrival times and notes are visible only to the host.
+- Videos are stored in a private bucket and served through short-lived signed links. Users can post only to events they're allowed to see, from 2 hours before start until 2 hours after the end.
+
+`scripts/test-privacy.mjs` checks these rules against a running backend.
+
+## Run it locally
+
+Needs Node 20+ and Docker.
 
 ```bash
+npm install
+npx supabase start          # local Postgres, auth and storage in Docker
+npx supabase db reset       # applies the schema and sample data
+cp .env.example .env.local  # then paste the anon key from `npx supabase status`
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and sign in with `demo@scene.test` / `password123`. That account hosts "Board Game Night" and has 3 requests waiting. Every other sample account (`mei@`, `tasha@`, `marcus@`… `@scene.test`) uses the same password.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Optional sample videos (needs ffmpeg): `SUPABASE_SERVICE_ROLE_KEY=<from supabase status> node scripts/seed-videos.mjs`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Privacy checks: `node scripts/test-privacy.mjs` (run `npx supabase db reset` afterwards, since it changes data).
 
-## Learn More
+## Go live
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a project at supabase.com. Run `npx supabase link` then `npx supabase db push` to create the tables. Don't run `seed.sql` in production.
+2. In Supabase, under Authentication, turn on email confirmation and set your site URL.
+3. Deploy to Vercel (or any Node host) with the variables from `.env.example`.
+4. Before real traffic, switch map tiles to a paid provider (Mapbox, MapTiler or Stadia). The free CARTO tiles used now are for low-volume use only.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Not built yet
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Moderation tools: reports are saved to the `reports` table, but there's no admin screen yet. Videos aren't automatically scanned.
+- Blocking users, notifications (push or email when a host accepts you), editing or deleting events from the UI.
+- Age checks: "21+" is shown as a rule, but nothing verifies age.
+- Video processing (compression, thumbnails). Uploads are stored as-is, up to 100 MB.
+- Real-time updates: pages refresh on your own actions, not when others act.

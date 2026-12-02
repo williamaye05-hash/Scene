@@ -2,20 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-ink antialiased; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3 { @apply font-display tracking-tight text-ink; text-wrap: balance; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-secondary { @apply btn border border-line-strong bg-white text-ink-soft hover:bg-canvas; }
+  .btn-quiet { @apply btn text-ink-soft hover:bg-canvas; }
+  .btn-sm { @apply px-3 py-1.5 text-[13px]; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink-soft transition-colors hover:border-line-strong hover:bg-canvas; }
+  .chip-on { @apply border-brand-500 bg-brand-50 text-brand-700 hover:border-brand-500 hover:bg-brand-50; }
+  .card { @apply rounded-xl border border-line bg-white shadow-card; }
+  .label { @apply mb-1.5 block text-sm font-medium text-ink-soft; }
+  .input { @apply w-full rounded-lg border border-line-strong bg-white px-3.5 py-2.5 text-[15px] text-ink shadow-card placeholder:text-ink-faint focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted; }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* Leaflet markers built from divIcons */
+.scene-pin { background: none; border: 0; }
+.leaflet-container { font-family: var(--font-body), system-ui, sans-serif; background: #F2F4F7; }
+.leaflet-control-attribution { font-size: 10px; }
+@keyframes pulse-ring { from { transform: scale(.85); opacity: .7 } to { transform: scale(1.6); opacity: 0 } }
+.pin-live::before { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid var(--pin); animation: pulse-ring 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pin-live::before { animation: none; } }
