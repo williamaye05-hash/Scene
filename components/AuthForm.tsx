@@ -21,7 +21,10 @@ export function AuthForm({ next }: { next: string }) {
       if (error) { setBusy(false); return setMsg({ kind: "error", text: "That email and password don’t match an account." }); }
     } else {
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { data: { display_name: String(f.get("name")).trim() } },
+        email, password, options: {
+          data: { display_name: String(f.get("name")).trim() },
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+        },
       });
       if (error) { setBusy(false); return setMsg({ kind: "error", text: error.message }); }
       if (!data.session) { setBusy(false); return setMsg({ kind: "info", text: "Check your email for a link to confirm your account." }); }
