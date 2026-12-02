@@ -5,16 +5,23 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
 import type { Category } from "@/lib/types";
+import { suggestIcon } from "@/lib/eventIcons";
+import { IconPicker } from "./IconPicker";
 
 const LocationPicker = dynamic(() => import("./LocationPicker"), { ssr: false, loading: () => <div className="h-64 animate-pulse bg-canvas" /> });
 
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const splitTags = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12);
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 10);
 
 export function NewEventForm() {
   const router = useRouter();
   const [visibility, setVisibility] = useState<"public" | "private">("public");
   const [point, setPoint] = useState<[number, number] | null>(null);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState<Category>("sports");
+  const [tagText, setTagText] = useState("");
+  const [icon, setIcon] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,10 +40,11 @@ export function NewEventForm() {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setBusy(false); return setError("Your session expired. Sign in again."); }
-    const { data: event, error: e1 } = await supabase.from("events").insert({
+    const row = {
       host_id: user.id,
-      title: String(f.get("title")).trim(),
-      category: f.get("category") as Category,
+      title: title.trim(),
+      category,
+      icon: icon ?? suggestIcon({ title, tags: splitTags(tagText), category }).key,
       visibility,
       starts_at: start.toISOString(),
       ends_at: end.toISOString(),
@@ -44,9 +52,15 @@ export function NewEventForm() {
       lat: point[0], lng: point[1],
       description: String(f.get("description")).trim(),
       rules: lines(String(f.get("rules"))),
-      tags: String(f.get("tags")).split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12),
+      tags: splitTags(tagText),
       capacity: cap ? Number(cap) : null,
-    }).select("id").single();
+    };
+    let { data: event, error: e1 } = await supabase.from("events").insert(row).select("id").single();
+    if (e1?.code === "PGRST204") {
+      // Database not updated for pictures yet: save the event without one (it's picked automatically).
+      const { icon: _skip, ...rest } = row; void _skip;
+      ({ data: event, error: e1 } = await supabase.from("events").insert(rest).select("id").single());
+    }
     if (e1 || !event) { setBusy(false); return setError(e1?.message ?? "Couldn’t post the event."); }
     const { error: e2 } = await supabase.from("event_locations").insert({ event_id: event.id, address: String(f.get("address")).trim(), lat: point[0], lng: point[1] });
     if (e2) {
@@ -60,16 +74,18 @@ export function NewEventForm() {
   return (
     <form onSubmit={submit} className="mt-8 flex flex-col gap-6">
       <div><label htmlFor="title" className="label">Event name</label>
-        <input id="title" name="title" required minLength={3} maxLength={80} className="input" placeholder="Sunday pickup volleyball" /></div>
+        <input id="title" name="title" required minLength={3} maxLength={80} className="input" placeholder="Sunday pickup volleyball" value={title} onChange={(ev) => setTitle(ev.target.value)} /></div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label htmlFor="category" className="label">Type of event</label>
-          <select id="category" name="category" className="input">
+          <select id="category" name="category" className="input" value={category} onChange={(ev) => setCategory(ev.target.value as Category)}>
             {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CATEGORIES[k].label}</option>)}
           </select></div>
         <div><label htmlFor="capacity" className="label">Spots <span className="font-normal text-ink-faint">(optional)</span></label>
           <input id="capacity" name="capacity" type="number" min={1} max={100000} className="input" placeholder="No limit" /></div>
       </div>
+
+      <IconPicker title={title} tags={splitTags(tagText)} category={category} value={icon} onChange={setIcon} />
 
       <fieldset>
         <legend className="label">Who can see the details?</legend>
@@ -108,7 +124,7 @@ export function NewEventForm() {
       <div><label htmlFor="rules" className="label">Who can come</label>
         <textarea id="rules" name="rules" rows={3} className="input" placeholder={"One rule per line, for example:\n21+\nBring your own racket"} /></div>
       <div><label htmlFor="tags" className="label">Keywords</label>
-        <input id="tags" name="tags" className="input" placeholder="volleyball, beach, pickup" />
+        <input id="tags" name="tags" className="input" placeholder="volleyball, beach, pickup" value={tagText} onChange={(ev) => setTagText(ev.target.value)} />
         <p className="mt-1.5 text-xs text-ink-muted">Separate with commas. People find your event by searching these.</p></div>
 
       {error && <p role="alert" className="rounded-lg bg-live-50 px-3 py-2 text-sm text-live-700">{error}</p>}

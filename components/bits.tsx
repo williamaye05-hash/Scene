@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES } from "@/lib/categories";
+import { eventIcon } from "@/lib/eventIcons";
 import { isBig, plural, statusOf, timeAgo, type Status } from "@/lib/events";
 import type { Category, FeedEvent, ReservationStatus } from "@/lib/types";
 import { Icon } from "./Icon";
@@ -32,12 +33,31 @@ export function ReservationPill({ status }: { status: ReservationStatus }) {
   return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${c}`}>{t}</span>;
 }
 
-export function CategoryIcon({ category, size = 40 }: { category: Category; size?: number }) {
-  const c = CATEGORIES[category];
+type IconSource = { category: Category; icon?: string | null; title?: string; tags?: string[] };
+
+// The event's own picture (volleyball, food truck, dice…) on its type's color.
+export function EventGlyph({ e, size = 40 }: { e: IconSource; size?: number }) {
+  const c = CATEGORIES[e.category];
+  const pic = eventIcon(e);
   return (
-    <span className="grid flex-none place-items-center rounded-lg" style={{ width: size, height: size, background: c.bg, color: c.fg }}>
-      <Icon path={c.icon} size={Math.round(size * 0.5)} />
+    <span className="grid flex-none place-items-center rounded-lg" style={{ width: size, height: size, background: c.bg, color: c.fg }} title={pic.label}>
+      <Icon path={pic.path} size={Math.round(size * 0.5)} />
     </span>
+  );
+}
+
+// Cover picture used on cards and in the post-an-event preview.
+export function EventCover({ e, height = "h-32", children }: { e: IconSource; height?: string; children?: React.ReactNode }) {
+  const c = CATEGORIES[e.category];
+  const pic = eventIcon(e);
+  return (
+    <div className={`relative overflow-hidden ${height}`}
+      style={{ background: c.bg, color: c.fg, backgroundImage: `radial-gradient(${c.pin}26 1.2px, transparent 1.2px)`, backgroundSize: "14px 14px" }}>
+      <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl bg-white shadow-lift" aria-hidden>
+        <Icon path={pic.path} size={32} stroke={1.8} />
+      </span>
+      {children}
+    </div>
   );
 }
 
@@ -62,8 +82,7 @@ export function EventCard({ e, rank }: { e: FeedEvent; rank?: number }) {
   const c = CATEGORIES[e.category];
   return (
     <Link href={`/events/${e.id}`} className="card group flex flex-col overflow-hidden transition-shadow hover:shadow-lift">
-      <div className="relative h-28 overflow-hidden" style={{ background: c.bg, color: c.fg }}>
-        <Icon path={c.icon} size={120} stroke={1.2} className="absolute -bottom-5 -right-3 opacity-25" />
+      <EventCover e={e}>
         <div className="absolute left-3 top-3 flex gap-1.5">
           <StatusPill e={e} />
           {isBig(e) && rank && rank <= 3 && <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs font-semibold text-ink-soft">#{rank} today</span>}
@@ -72,7 +91,7 @@ export function EventCard({ e, rank }: { e: FeedEvent; rank?: number }) {
           <Icon name="video" size={14} />
           {e.video_count ? <>{plural(e.video_count, "clip")} · latest {timeAgo(e.latest_video_at!)}</> : "No clips yet"}
         </div>
-      </div>
+      </EventCover>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <span className="eyebrow" style={{ color: c.fg }}>{c.label}</span>
         <h3 className="text-[17px] font-bold leading-snug group-hover:text-brand-700">{e.title}</h3>
@@ -90,7 +109,7 @@ export function EventCard({ e, rank }: { e: FeedEvent; rank?: number }) {
 export function EventRow({ e, right }: { e: FeedEvent; right?: React.ReactNode }) {
   return (
     <Link href={`/events/${e.id}`} className="flex items-center gap-3.5 border-t border-line px-4 py-3 first:border-t-0 hover:bg-canvas">
-      <CategoryIcon category={e.category} />
+      <EventGlyph e={e} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{e.title}</span>
         <span className="block truncate text-sm text-ink-muted">

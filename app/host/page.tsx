@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import type { Category, ReservationStatus } from "@/lib/types";
-import { CategoryIcon, EmptyState, PrivateBadge, ReservationPill } from "@/components/bits";
+import { EventGlyph, EmptyState, PrivateBadge, ReservationPill } from "@/components/bits";
 import { LocalTime, TimeRange } from "@/components/LocalTime";
 import { RequestActions } from "@/components/RequestActions";
 import { Icon } from "@/components/Icon";
 
 export const metadata: Metadata = { title: "Hosting" };
 
-type Ev = { id: string; title: string; category: Category; visibility: "public" | "private"; starts_at: string; ends_at: string; area_name: string; capacity: number | null };
+type Ev = { id: string; title: string; category: Category; icon: string | null; tags: string[]; visibility: "public" | "private"; starts_at: string; ends_at: string; area_name: string; capacity: number | null };
 type Req = { event_id: string; user_id: string; status: ReservationStatus; arrive_at: string | null; party_size: number; note: string; created_at: string; profiles: { display_name: string } };
 
 export default async function Host() {
   const { supabase, user } = await requireUser("/host");
-  const { data: evs } = await supabase.from("events").select("id, title, category, visibility, starts_at, ends_at, area_name, capacity")
+  const { data: evs } = await supabase.from("events").select("id, title, category, icon, tags, visibility, starts_at, ends_at, area_name, capacity")
     .eq("host_id", user.id).gt("ends_at", new Date().toISOString()).order("starts_at");
   const events = (evs ?? []) as Ev[];
   const { data: rs } = events.length
@@ -42,7 +42,7 @@ export default async function Host() {
           return (
             <section key={e.id} className="card">
               <div className="flex items-center gap-3.5 border-b border-line p-4 sm:p-5">
-                <CategoryIcon category={e.category} size={44} />
+                <EventGlyph e={e} size={44} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/events/${e.id}`} className="block truncate font-display text-lg font-bold hover:text-brand-700">{e.title}</Link>
                   <p className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">

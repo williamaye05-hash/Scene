@@ -8,6 +8,7 @@ export type FeedEvent = {
   title: string;
   description: string;
   category: Category;
+  icon: string | null;
   visibility: "public" | "private";
   starts_at: string;
   ends_at: string;

@@ -5,6 +5,7 @@ import L from "leaflet";
 import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
+import { eventIcon } from "@/lib/eventIcons";
 import { BaseLayer } from "./BaseLayer";
 import { CITY_CENTER, CITY_ZOOM, isBig, plural, score, statusOf, timeAgo } from "@/lib/events";
 import type { Category, FeedEvent } from "@/lib/types";
@@ -24,7 +25,7 @@ function pinIcon(e: FeedEvent, zoom: number, selected: boolean) {
   const dot = !big && zoom < SHOW_SMALL_AT;
   const size = big ? 48 : dot ? 12 : 32;
   const ring = selected ? "box-shadow:0 0 0 3px #fff,0 0 0 5px #101828" : "box-shadow:0 0 0 2.5px #fff,0 2px 6px rgba(16,24,40,.25)";
-  const svg = dot ? "" : `<svg width="${Math.round(size * 0.5)}" height="${Math.round(size * 0.5)}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>`;
+  const svg = dot ? "" : `<svg width="${Math.round(size * 0.5)}" height="${Math.round(size * 0.5)}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${eventIcon(e).path}</svg>`;
   const lock = e.visibility === "private" && !dot
     ? `<span style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#101828;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px #fff"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">${ICONS.lock}</svg></span>`
     : "";

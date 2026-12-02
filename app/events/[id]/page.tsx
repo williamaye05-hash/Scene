@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES } from "@/lib/categories";
+import { eventIcon } from "@/lib/eventIcons";
 import { isBig, plural, statusOf } from "@/lib/events";
 import type { FeedEvent, Reservation } from "@/lib/types";
 import { CategoryBadge, PrivateBadge, StatusPill } from "@/components/bits";
@@ -50,6 +51,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   }
 
   const c = CATEGORIES[e.category];
+  const pic = eventIcon(e);
   const status = statusOf(e);
   const isHost = user?.id === e.host_id;
   const canSee = !!location;
@@ -62,14 +64,17 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       <Link href="/" className="mb-5 inline-flex items-center gap-1 text-sm font-medium text-ink-muted hover:text-ink"><Icon name="back" size={16} /> Back</Link>
 
       <header className="relative overflow-hidden rounded-2xl border border-line p-6 sm:p-8" style={{ background: c.bg }}>
-        <Icon path={c.icon} size={240} stroke={1} className="pointer-events-none absolute -right-8 -top-6 opacity-[.12]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: `radial-gradient(${c.pin}22 1.2px, transparent 1.2px)`, backgroundSize: "16px 16px" }} />
+        <span aria-hidden className="absolute right-6 top-6 hidden h-24 w-24 place-items-center rounded-3xl bg-white shadow-lift sm:grid" style={{ color: c.fg }}>
+          <Icon path={pic.path} size={48} stroke={1.7} />
+        </span>
         <div className="relative flex flex-wrap gap-2">
           <StatusPill e={e} status={status} />
           <CategoryBadge category={e.category} />
           {e.visibility === "private" ? <PrivateBadge /> : <span className="rounded-md bg-white/70 px-2 py-0.5 text-xs font-semibold text-ink-soft">Public</span>}
           {isBig(e) && <span className="rounded-md bg-white/70 px-2 py-0.5 text-xs font-semibold text-ink-soft">Top event</span>}
         </div>
-        <h1 className="relative mt-4 max-w-3xl text-3xl font-extrabold sm:text-[40px] sm:leading-[1.1]">{e.title}</h1>
+        <h1 className="relative mt-4 max-w-3xl sm:pr-32 text-3xl font-extrabold sm:text-[40px] sm:leading-[1.1]">{e.title}</h1>
         <div className="relative mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-ink-soft">
           <span className="flex items-center gap-2"><Icon name="calendar" size={17} /><TimeRange start={e.starts_at} end={e.ends_at} withDay /></span>
           <span className="flex items-center gap-2"><Icon name="pin" size={17} />{e.area_name}</span>
