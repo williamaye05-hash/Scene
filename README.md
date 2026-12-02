@@ -29,7 +29,7 @@ Needs Node 20+ and Docker.
 npm install
 npx supabase start          # local Postgres, auth and storage in Docker
 npx supabase db reset       # applies the schema and sample data
-cp .env.example .env.local  # then paste the anon key from `npx supabase status`
+cp .env.example .env.local  # then paste the anon key from `npx supabase status` into NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 npm run dev
 ```
 
