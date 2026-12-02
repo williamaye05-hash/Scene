@@ -44,7 +44,7 @@ Privacy checks: `node scripts/test-privacy.mjs` (run `npx supabase db reset` aft
 1. Create a project at supabase.com. Run `npx supabase link` then `npx supabase db push` to create the tables. Don't run `seed.sql` in production.
 2. In Supabase, under Authentication, turn on email confirmation and set your site URL.
 3. Deploy to Vercel (or any Node host) with the variables from `.env.example`.
-4. Before real traffic, switch map tiles to a paid provider (Mapbox, MapTiler or Stadia). The free CARTO tiles used now are for low-volume use only.
+4. Before real traffic, switch the map background to a provider with a key (MapTiler has a free tier): set `NEXT_PUBLIC_MAP_TILE_URL` in Vercel. The default OpenStreetMap tiles are for light use only.
 
 ## Not built yet
 

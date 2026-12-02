@@ -5,6 +5,7 @@ import L from "leaflet";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, CATEGORY_KEYS } from "@/lib/categories";
+import { TILE_ATTRIBUTION, TILE_CLASS, TILE_URL } from "@/lib/map";
 import { CITY_CENTER, CITY_ZOOM, isBig, plural, score, statusOf, timeAgo } from "@/lib/events";
 import type { Category, FeedEvent } from "@/lib/types";
 import { EventRow, StatusPill } from "./bits";
@@ -89,10 +90,7 @@ export function EventMap() {
         <div>
           <div className="relative h-[calc(100dvh-260px)] min-h-[420px] overflow-hidden rounded-xl border border-line md:h-[calc(100dvh-200px)]">
             <MapContainer center={CITY_CENTER} zoom={CITY_ZOOM} minZoom={10} maxZoom={19} className="h-full w-full" zoomControl={false} ref={setMap}>
-              <TileLayer
-                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-              />
+              <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} className={TILE_CLASS} />
               <Tracker onChange={onChange} />
               <FlyTo target={fly} />
               {shown.map((e) => (

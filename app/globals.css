@@ -27,6 +27,7 @@
 .scene-pin { background: none; border: 0; }
 .leaflet-container { font-family: var(--font-body), system-ui, sans-serif; background: #F2F4F7; }
 .leaflet-control-attribution { font-size: 10px; }
+.tiles-soft { filter: grayscale(0.55) brightness(1.04) contrast(0.92); }
 @keyframes pulse-ring { from { transform: scale(.85); opacity: .7 } to { transform: scale(1.6); opacity: 0 } }
 .pin-live::before { content: ""; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid var(--pin); animation: pulse-ring 1.8s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pin-live::before { animation: none; } }
