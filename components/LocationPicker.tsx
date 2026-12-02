@@ -1,7 +1,7 @@
 "use client";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
-import { TILE_ATTRIBUTION, TILE_CLASS, TILE_URL } from "@/lib/map";
+import { MapContainer, Marker, useMapEvents } from "react-leaflet";
+import { BaseLayer } from "./BaseLayer";
 import { CITY_CENTER } from "@/lib/events";
 
 const icon = L.divIcon({
@@ -18,7 +18,7 @@ function Clicks({ onPick }: { onPick: (p: [number, number]) => void }) {
 export default function LocationPicker({ value, onPick }: { value: [number, number] | null; onPick: (p: [number, number]) => void }) {
   return (
     <MapContainer center={value ?? CITY_CENTER} zoom={13} className="h-64 w-full">
-      <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} className={TILE_CLASS} />
+      <BaseLayer />
       <Clicks onPick={onPick} />
       {value && <Marker position={value} icon={icon} draggable eventHandlers={{ dragend: (e) => { const p = e.target.getLatLng(); onPick([p.lat, p.lng]); } }} />}
     </MapContainer>

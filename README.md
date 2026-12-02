@@ -8,7 +8,7 @@ Find public and privately hosted events in your city, see live videos from peopl
 - **Private events**: guests send a request with their arrival time and a note. The exact address, guest list and videos unlock only after the host accepts.
 - **Hosting** (`/host`): accept or decline requests. **Post an event** (`/events/new`).
 
-Built with Next.js 15 (App Router), Supabase (Postgres, auth, storage) and Leaflet.
+Built with Next.js 15 (App Router), Supabase (Postgres, auth, storage), Leaflet and MapLibre (OpenFreeMap tiles).
 
 ## How privacy is enforced
 
@@ -44,7 +44,7 @@ Privacy checks: `node scripts/test-privacy.mjs` (run `npx supabase db reset` aft
 1. Create a project at supabase.com. Run `npx supabase link` then `npx supabase db push` to create the tables. Don't run `seed.sql` in production.
 2. In Supabase, under Authentication, turn on email confirmation and set your site URL.
 3. Deploy to Vercel (or any Node host) with the variables from `.env.example`.
-4. Before real traffic, switch the map background to a provider with a key (MapTiler has a free tier): set `NEXT_PUBLIC_MAP_TILE_URL` in Vercel. The default OpenStreetMap tiles are for light use only.
+4. The map background is OpenFreeMap's free "Positron" style, which needs no key. To use another style, set `NEXT_PUBLIC_MAP_STYLE_URL` in Vercel.
 
 ## Not built yet
 
